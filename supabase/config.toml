@@ -1,0 +1,5 @@
+project_id = "tyttam"
+
+[functions.photo]
+# The function validates the access token via auth.getUser before accepting a file.
+verify_jwt = false
