@@ -171,4 +171,4 @@ export type Op =
   | 'create'
   | 'delete'
 export type Fields = Record<string, unknown>
-export type AuthMode = 'login' | 'register' | 'forgot' | 'reset' | 'demo' | 'logout'
+export type AuthMode = 'login' | 'register' | 'forgot' | 'reset' | 'logout'

@@ -121,7 +121,7 @@ export function Dock() {
   )
 }
 export function Home() {
-  const { data, filter: f, change, show } = useApp()
+  const { data, filter: f, change, show, go, need } = useApp()
   const { query, category, city, condition, min, max, sort, tab } = f
   const [order, setOrder] = useState(false)
   const active = [city, condition, min || max].filter(Boolean).length
@@ -267,11 +267,18 @@ export function Home() {
             </button>
           </div>
         )}
-        <Grid items={items} empty="Нічого не знайдено">
+        {!data.listings.some(item=>item.status==='active') && !query && !category && !active ? (
+          <div className="panel empty">
+            <img src="/mark.svg" alt="" width={55}/>
+            <h2>Купуй. Продавай. Легко.</h2>
+            <p>Поки що тут немає оголошень. Додайте першу річ і знайдіть для неї покупця.</p>
+            <button className="primary" onClick={()=>need() && go('/create')}><Plus size={20}/>Створити перше оголошення</button>
+          </div>
+        ) : <Grid items={items} empty="Нічого не знайдено">
           <button className="secondary" onClick={() => change(defaults)}>
             Очистити фільтри
           </button>
-        </Grid>
+        </Grid>}
       </section>
     </>
   )

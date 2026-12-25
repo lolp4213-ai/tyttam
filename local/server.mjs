@@ -24,7 +24,7 @@ async function read(req, max) {
   return Buffer.concat(parts)
 }
 
-async function handle(db, req, res) {
+async function handle(db, req, res, fixtures) {
   const host = req.headers.host
   if (
     !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ||
@@ -40,7 +40,7 @@ async function handle(db, req, res) {
   const session = req.headers.cookie?.match(/(?:^|; )tt_session=([a-f0-9]{64})/)?.[1]
   const user = session
     ? (await q('select actor from auth.sessions where token=$1 and expires>now()', session))?.actor
-    : req.headers.cookie?.includes('tt_guest=1')
+    : !fixtures || req.headers.cookie?.includes('tt_guest=1')
       ? null
       : demoId(1)
   const cookie = '; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000'
@@ -103,7 +103,7 @@ async function handle(db, req, res) {
     .toLowerCase()
   if (route === 'data') {
     const result = await call(db, user, op, body)
-    if (op === 'snapshot') for (const item of result.listings || []) item.demoOrder = demoOrder.get(item.id)
+    if (fixtures && op === 'snapshot') for (const item of result.listings || []) item.demoOrder = demoOrder.get(item.id)
     return send(result)
   }
   if (route !== 'auth') return res.writeHead(404).end()
@@ -115,8 +115,6 @@ async function handle(db, req, res) {
     ])
     return send(true)
   }
-  if (op === 'demo' && Number.isInteger(input.index) && input.index >= 1 && input.index <= 9)
-    return send(await login(demoId(input.index)))
   if (op === 'reset') {
     const value = await encode(password)
     const reset = await q(
@@ -161,17 +159,17 @@ async function handle(db, req, res) {
   throw Error('Невірна пошта або пароль')
 }
 
-const instance = Symbol.for('tyttam.devDatabase')
+const instance = Symbol.for('tyttam.marketDatabase')
 export function localServer(server) {
-  globalThis[instance] ??= mkdir('.tyttam', { recursive: true }).then(() => database('.tyttam/db'))
+  globalThis[instance] ??= mkdir('.tyttam', { recursive: true }).then(() => database('.tyttam/market', false))
   attachLocalApi(server, globalThis[instance])
 }
 
-export function attachLocalApi(server, dbPromise) {
+export function attachLocalApi(server, dbPromise, fixtures = false) {
   server.middlewares.use((req, res, next) => {
     if (!req.url.startsWith('/api/')) return next()
     dbPromise
-      .then((db) => handle(db, req, res))
+      .then((db) => handle(db, req, res, fixtures))
       .catch((err) => {
         if (!err.code && !/[а-яі]/i.test(err.message)) console.error(err.message)
         res

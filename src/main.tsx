@@ -73,7 +73,7 @@ function App() {
       {!path.startsWith('/chats') && (
         <footer className="wrap">
           <span>TytTam · Купуй. Продавай. Легко.</span>
-          <span>{cloud ? 'Beta' : 'Локальне демо · Beta'}</span>
+          <span>{cloud ? 'Україна' : 'Локальний сервер'}</span>
         </footer>
       )}
       <Dock />

@@ -30,7 +30,6 @@ export function Auth() {
   const token = new URLSearchParams(location.search).get('recovery') || undefined
   const [mode, setMode] = useState<AuthMode>(token ? 'reset' : 'login')
   const [sent, setSent] = useState(false)
-  const [error, setError] = useState('')
   const close = () => {
     if (token) history.replaceState(null, '', location.pathname)
     show('')
@@ -46,7 +45,7 @@ export function Auth() {
   return (
     <Dialog title={title} close={close}>
       {!cloud && (
-        <p className="demo mb-4">Локальне демо. Використовуйте тестові дані. Листи не надсилаються.</p>
+        <p className="demo mb-4">Акаунт діє на цьому комп’ютері. Пошту ще не підключено.</p>
       )}
       {sent ? (
         <div className="stack">
@@ -133,23 +132,7 @@ export function Auth() {
               {mode === 'login' ? 'Створити акаунт' : 'Повернутися до входу'}
             </button>
           </Form>
-          {!cloud && mode === 'login' && (
-            <div className="mt-5">
-              <p className="hint mb-2">Увійти в тестовий профіль</p>
-              <div className="flex gap-2 flex-wrap">
-                {['Максим', 'Софія', 'Андрій'].map((name, i) => (
-                  <button
-                    key={name}
-                    className="secondary text-sm flex-1"
-                    onClick={() => login('demo', { index: i + 1 }).catch((e) => setError(e.message))}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </div>
-              {error && <p className="error">{error}</p>}
-            </div>
-          )}
+
         </>
       )}
     </Dialog>
@@ -537,7 +520,7 @@ export function Account({ section }: { section: string }) {
           <h3>Як поскаржитися?</h3>
           <p>Відкрийте товар, натисніть «Поскаржитися» і опишіть причину.</p>
           {sent ? (
-            <b>Звернення збережено{!cloud ? ' у локальній базі демо' : ''}.</b>
+            <b>Звернення збережено{!cloud ? ' у локальній базі' : ''}.</b>
           ) : (
             <Form
               submit={async (f) => {

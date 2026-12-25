@@ -39,7 +39,7 @@ try {
     await route.abort()
   })
   await page.goto('http://127.0.0.1:4190/')
-  await page.getByText('Нічого не знайдено').waitFor()
+  await page.getByText('Створити перше оголошення').waitFor()
   await page.getByLabel('Увійти').click()
   await page.getByText('Забули пароль?').click()
   await page.locator('input[type=email]').fill('test@example.com')

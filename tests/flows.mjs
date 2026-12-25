@@ -24,7 +24,7 @@ const server = await preview({
   plugins: [
     {
       name: 'test-backend',
-      configurePreviewServer: (server) => attachLocalApi(server, Promise.resolve(db)),
+      configurePreviewServer: (server) => attachLocalApi(server, Promise.resolve(db), true),
     },
   ],
 })
